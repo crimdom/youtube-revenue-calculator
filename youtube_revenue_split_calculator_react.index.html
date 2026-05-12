@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Revenue Split Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6 flex items-center justify-center">
+  <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl p-8">
+    <h1 class="text-4xl font-bold text-center mb-2">
+      YouTube Revenue Split Calculator
+    </h1>
+    <p class="text-center text-gray-600 mb-8">
+      Calculate how much each member should earn based on video appearances.
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+      <div>
+        <label class="block text-sm font-semibold mb-2">
+          Total Monthly Revenue ($)
+        </label>
+        <input
+          id="revenue"
+          type="number"
+          value="1000"
+          class="w-full border rounded-2xl p-3"
+          oninput="calculate()"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-2">
+          Total Videos Uploaded This Month
+        </label>
+        <input
+          id="totalVideos"
+          type="number"
+          value="10"
+          class="w-full border rounded-2xl p-3"
+        />
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-semibold">Channel Members</h2>
+      <button
+        onclick="addMember()"
+        class="bg-black text-white px-4 py-2 rounded-2xl"
+      >
+        Add Member
+      </button>
+    </div>
+
+    <div id="members" class="space-y-4"></div>
+
+    <div class="mt-10 border-t pt-6">
+      <h3 class="text-2xl font-semibold mb-4">Summary</h3>
+      <div id="summary" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    let members = [
+      { name: 'Member 1', videos: 10 },
+      { name: 'Member 2', videos: 5 }
+    ];
+
+    function renderMembers() {
+      const membersContainer = document.getElementById('members');
+      membersContainer.innerHTML = '';
+
+      const totalRevenue = Number(document.getElementById('revenue').value);
+      const totalAppearances = members.reduce((sum, m) => sum + Number(m.videos), 0);
+
+      members.forEach((member, index) => {
+        const percentage = totalAppearances > 0
+          ? (member.videos / totalAppearances) * 100
+          : 0;
+
+        const payout = (percentage / 100) * totalRevenue;
+
+        membersContainer.innerHTML += `
+          <div class="border rounded-3xl p-5 bg-gray-50 shadow-sm">
+            <div class="grid md:grid-cols-4 gap-4 items-end">
+              <div>
+                <label class="block text-sm font-semibold mb-2">
+                  Member Name
+                </label>
+                <input
+                  type="text"
+                  value="${member.name}"
+                  onchange="updateMember(${index}, 'name', this.value)"
+                  class="w-full border rounded-2xl p-3"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold mb-2">
+                  Videos Appeared In
+                </label>
+                <input
+                  type="number"
+                  value="${member.videos}"
+                  min="0"
+                  onchange="updateMember(${index}, 'videos', this.value)"
+                  class="w-full border rounded-2xl p-3"
+                />
+              </div>
+
+              <div>
+                <div class="text-sm text-gray-500 mb-1">Revenue Share</div>
+                <div class="text-2xl font-bold">
+                  ${percentage.toFixed(1)}%
+                </div>
+                <div class="text-lg text-gray-700">
+                  $${payout.toFixed(2)}
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button
+                  onclick="removeMember(${index})"
+                  class="bg-red-500 text-white px-4 py-2 rounded-2xl"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 w-full h-5 bg-gray-200 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-black rounded-full"
+                style="width: ${percentage}%"
+              ></div>
+            </div>
+          </div>
+        `;
+      });
+
+      renderSummary(totalRevenue, totalAppearances);
+    }
+
+    function renderSummary(totalRevenue, totalAppearances) {
+      const summary = document.getElementById('summary');
+      summary.innerHTML = '';
+
+      members.forEach(member => {
+        const percentage = totalAppearances > 0
+          ? (member.videos / totalAppearances) * 100
+          : 0;
+
+        const payout = (percentage / 100) * totalRevenue;
+
+        summary.innerHTML += `
+          <div class="flex justify-between items-center bg-gray-50 rounded-2xl p-4">
+            <span class="font-medium">${member.name}</span>
+            <span>${percentage.toFixed(1)}% — $${payout.toFixed(2)}</span>
+          </div>
+        `;
+      });
+    }
+
+    function updateMember(index, field, value) {
+      if (field === 'videos') {
+        members[index][field] = Number(value);
+      } else {
+        members[index][field] = value;
+      }
+
+      renderMembers();
+    }
+
+    function addMember() {
+      members.push({
+        name: `Member ${members.length + 1}`,
+        videos: 0
+      });
+
+      renderMembers();
+    }
+
+    function removeMember(index) {
+      members.splice(index, 1);
+      renderMembers();
+    }
+
+    function calculate() {
+      renderMembers();
+    }
+
+    renderMembers();
+  </script>
+</body>
+</html>
